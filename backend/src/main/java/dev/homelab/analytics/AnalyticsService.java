@@ -44,10 +44,21 @@ public class AnalyticsService {
     return true;
   }
 
+  public boolean originAllowed(String publicKey, String origin) {
+    return publicKey != null && sites.findByPublicKey(publicKey).map(s -> originAllowed(origin, s)).orElse(false);
+  }
+
+  public boolean originConfigured(String origin) {
+    return sites.findAll().stream().anyMatch(s -> originAllowed(origin, s));
+  }
+
   private boolean originAllowed(String origin, Site site) {
     if (origin == null || origin.isBlank()) return false;
     try {
-      var host = java.net.URI.create(origin).getHost();
+      var uri = java.net.URI.create(origin);
+      String scheme = uri.getScheme();
+      if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return false;
+      var host = uri.getHost();
       if (host == null) return false;
       host = host.toLowerCase(Locale.ROOT);
       return isKnownHost(host, site);
