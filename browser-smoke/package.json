@@ -1,0 +1,11 @@
+{
+  "name": "homelab-analytics-browser-smoke",
+  "private": true,
+  "description": "Real-browser collection smoke for the built Homelab Analytics jar",
+  "scripts": {
+    "test": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

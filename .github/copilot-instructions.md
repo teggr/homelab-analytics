@@ -16,7 +16,7 @@ Homelab Analytics is a lightweight, self-hosted, privacy-friendly web analytics 
 
 - `./mvnw verify` builds both modules and runs tests (JUnit via `spring-boot-starter-test`, in `backend/src/test`).
 - Run: `java -jar backend/target/backend-0.1.0-SNAPSHOT.jar` (credentials via `HOMELAB_ADMIN_USERNAME`, `HOMELAB_ADMIN_PASSWORD`, `HOMELAB_DATA_DIR`, `HOMELAB_SECURE_COOKIE`; see README).
-- No GitHub Actions workflows, linters or JS tooling are configured.
+- CI (`.github/workflows/ci.yml`, runs on pull requests and `main`): `./mvnw -B verify`, then the real-browser smoke in `browser-smoke/` (Playwright + Chromium against `backend/target/backend-0.1.0-SNAPSHOT.jar`): `cd browser-smoke && npm ci && npx playwright install --with-deps chromium && npm test`. No linters are configured.
 
 ## Conventions
 
