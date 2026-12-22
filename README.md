@@ -25,6 +25,10 @@ No committed default credentials are used. If credentials are omitted, the appli
 
 Open `http://127.0.0.1:8080/login` locally or the HTTPS address of the deployment.
 
+## Container deployment
+
+A `Dockerfile` and `compose.yaml` (Traefik labels, persistent `/data`) are provided; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Install the tracker
 
 Create a website in the private dashboard, then install:

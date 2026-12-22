@@ -1,0 +1,27 @@
+# Single-instance deployment behind an existing Traefik proxy.
+# Required values come from the environment or an untracked .env file; none are committed.
+services:
+  analytics:
+    build: .
+    image: ${HOMELAB_IMAGE:-homelab-analytics:local}
+    restart: unless-stopped
+    # Give the single H2 writer time to close the database cleanly.
+    stop_grace_period: 30s
+    environment:
+      HOMELAB_ADMIN_USERNAME: ${HOMELAB_ADMIN_USERNAME:?set HOMELAB_ADMIN_USERNAME}
+      HOMELAB_ADMIN_PASSWORD: ${HOMELAB_ADMIN_PASSWORD:?set HOMELAB_ADMIN_PASSWORD}
+    volumes:
+      - ${HOMELAB_DATA_HOST_DIR:?set HOMELAB_DATA_HOST_DIR}:/data
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:?set TRAEFIK_NETWORK}
+      traefik.http.routers.homelab-analytics.rule: Host(`analytics.rebelcraft.dev`)
+      traefik.http.routers.homelab-analytics.entrypoints: ${TRAEFIK_ENTRYPOINT:?set TRAEFIK_ENTRYPOINT}
+      traefik.http.routers.homelab-analytics.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?set TRAEFIK_CERTRESOLVER}
+      traefik.http.services.homelab-analytics.loadbalancer.server.port: "8080"
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:?set TRAEFIK_NETWORK}
+    external: true
