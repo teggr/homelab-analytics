@@ -11,7 +11,7 @@
 | 30-day overview and domain detail | built / verified | Real aggregates and SVG chart UI | Browser smoke test |
 | Referral, page, device, browser, country lists | built / verified | Database aggregates and percentage breakdown | Browser detail smoke test |
 | Retention | built / verified | 366-day cutoff | `RetentionServiceTest` |
-| Single-instance container deployment | built / partly verified | Dockerfile, Traefik compose, health checks, persistent H2 `/data`; production routing/TLS not verified | `docs/DEPLOYMENT.md` |
+| Single-instance container deployment | built / partly verified | Dockerfile, Traefik compose, health checks, persistent H2 `/data`, AUTO_SERVER overlap/handoff verified locally; production routing/TLS not verified | `docs/DEPLOYMENT.md` |
 | No-cookie privacy behavior | built | No cookies, storage or raw identifiers in tracker | Tracker source |
 | Documentation and operation notes | built | Build, install, privacy and backup limitations | README |
 | Noscript tracking | deferred | Later Milestone 2 | Not implemented |

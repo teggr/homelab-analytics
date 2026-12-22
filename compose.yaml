@@ -5,11 +5,16 @@ services:
     build: .
     image: ${HOMELAB_IMAGE:-homelab-analytics:local}
     restart: unless-stopped
+    # No container_name: two projects must be able to run side by side during an upgrade.
     # Give the single H2 writer time to close the database cleanly.
     stop_grace_period: 30s
     environment:
       HOMELAB_ADMIN_USERNAME: ${HOMELAB_ADMIN_USERNAME:?set HOMELAB_ADMIN_USERNAME}
       HOMELAB_ADMIN_PASSWORD: ${HOMELAB_ADMIN_PASSWORD:?set HOMELAB_ADMIN_PASSWORD}
+      # Lets a second container join the open database during an upgrade overlap.
+      HOMELAB_H2_OPTIONS: AUTO_SERVER=TRUE
+      # AUTO_SERVER exposes an H2 TCP port to the shared network; the database user needs a password.
+      HOMELAB_H2_PASSWORD: ${HOMELAB_H2_PASSWORD:?set HOMELAB_H2_PASSWORD}
     volumes:
       - ${HOMELAB_DATA_HOST_DIR:?set HOMELAB_DATA_HOST_DIR}:/data
     networks: [proxy]
