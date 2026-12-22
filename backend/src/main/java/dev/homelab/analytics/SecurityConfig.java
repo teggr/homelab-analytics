@@ -1,6 +1,5 @@
 package dev.homelab.analytics;
 
-import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,10 +40,8 @@ public class SecurityConfig {
       @Value("${homelab.admin.username}") String username,
       @Value("${homelab.admin.password}") String password) {
     if (username == null || username.isBlank() || password == null || password.isBlank()) {
-      password = UUID.randomUUID().toString();
-      username = "admin";
-      System.out.println("WARNING: HOMELAB_ADMIN_USERNAME/HOMELAB_ADMIN_PASSWORD are not set. "
-        + "Generated temporary username=admin password=" + password);
+      throw new IllegalStateException(
+        "HOMELAB_ADMIN_USERNAME and HOMELAB_ADMIN_PASSWORD must be set; no default or generated credentials are used.");
     }
     return new InMemoryUserDetailsManager(
       User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build());
