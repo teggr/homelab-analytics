@@ -1,6 +1,7 @@
 package dev.homelab.analytics;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -51,5 +52,29 @@ class AnalyticsServiceTest {
       "https://other.example", "Mozilla/5.0", null);
 
     assertFalse(accepted);
+  }
+
+  @Test
+  void storesEveryPageLoadAsPageview() {
+    Site site = new Site();
+    site.setHostname("blog.test");
+    site.setPublicKey("key");
+    SiteRepository sites = mock(SiteRepository.class);
+    PageviewRepository pageviews = mock(PageviewRepository.class);
+    when(sites.findByPublicKey("key")).thenReturn(Optional.of(site));
+    AnalyticsService service = new AnalyticsService(sites, pageviews);
+    String origin = "https://blog.test";
+
+    boolean direct = service.collect(req("/", "", true), origin, "Mozilla/5.0", null);
+    boolean referred = service.collect(req("/", "google.com", true), origin, "Mozilla/5.0", null);
+    boolean internal = service.collect(req("/about", "", false), origin, "Mozilla/5.0", null);
+    boolean reload = service.collect(req("/about", "blog.test", true), origin, "Mozilla/5.0", null);
+
+    assertTrue(direct && referred && internal && reload);
+    verify(pageviews, times(4)).save(any(Pageview.class));
+  }
+
+  private static CollectionRequest req(String path, String referrer, boolean arrival) {
+    return new CollectionRequest("key", path, referrer, arrival, "UTC", "Desktop", "Chrome");
   }
 }
