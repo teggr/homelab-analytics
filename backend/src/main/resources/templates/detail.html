@@ -20,11 +20,10 @@
     </div>
   </div>
   <section class="totals" aria-label="Totals">
-    <div><span>Visitors</span><strong th:text="${visitors}">0</strong></div>
     <div><span>Pageviews</span><strong th:text="${pageviews}">0</strong></div>
   </section>
   <section class="chart-panel">
-    <svg class="main-chart" viewBox="0 0 1000 330" role="img" aria-label="Daily visitors and pageviews chart" th:data-values="${series}">
+    <svg class="main-chart" viewBox="0 0 1000 330" role="img" aria-label="Daily pageviews chart" th:data-values="${series}">
       <g class="chart-grid"></g>
       <path class="chart-area"></path>
       <path class="chart-line"></path>
@@ -66,7 +65,7 @@
       </div>
     </article>
   </section>
-  <p class="method-note">Visitor estimates count arrival pageviews, not exact people. Countries are approximate from browser timezone.</p>
+  <p class="method-note">Pageviews count every page load, including reloads and internal navigation; they are not unique visitors or sessions. Referrals list only page loads that arrive from outside the site. Countries are approximate from browser timezone.</p>
 </main>
 <script th:src="@{/js/dashboard.js}" defer></script>
 </body>

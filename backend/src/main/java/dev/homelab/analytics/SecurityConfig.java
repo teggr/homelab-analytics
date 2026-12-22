@@ -18,8 +18,9 @@ public class SecurityConfig {
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
+      .cors(Customizer.withDefaults())
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/tracker.js", "/api/collect", "/login", "/css/**", "/js/**", "/error").permitAll()
+        .requestMatchers("/tracker.js", "/api/collect", "/actuator/health/**", "/login", "/css/**", "/js/**", "/error").permitAll()
         .anyRequest().authenticated())
       .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
       .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout").permitAll())

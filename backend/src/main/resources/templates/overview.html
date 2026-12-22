@@ -25,10 +25,10 @@
         </svg>
         <div class="card-footer">
           <span th:text="${card.site.hostname}">example.com</span>
-          <strong th:text="${card.visitors}">0</strong>
+          <strong th:text="${card.pageviews}">0</strong>
         </div>
       </a>
-      <span class="metric-caption">visitors in 30 days</span>
+      <span class="metric-caption">pageviews in 30 days</span>
     </article>
   </section>
   <div th:if="${#lists.isEmpty(cards)}" class="empty-state">
