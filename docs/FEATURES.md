@@ -15,5 +15,6 @@
 | Single-instance container deployment | built / partly verified | Dockerfile, Traefik compose, health checks, persistent H2 `/data`, AUTO_SERVER overlap/handoff verified locally; production routing/TLS not verified | `docs/DEPLOYMENT.md` |
 | No-cookie privacy behavior | built | No cookies, storage or raw identifiers in tracker | Tracker source |
 | Documentation and operation notes | built | Build, install, privacy and backup limitations | README |
+| Blocking CI and real-browser collection smoke | built / verified | PR CI runs Maven verify and a Chromium smoke against the built jar: allowed-origin collection and dashboard update, rejected origin, DNT, bot and excluded-path controls | `.github/workflows/ci.yml`, `browser-smoke/smoke.mjs` |
 | Noscript tracking | deferred | Later Milestone 2 | Not implemented |
 | Email reports | deferred | Later Milestone 3; recipient policy required | Not implemented |

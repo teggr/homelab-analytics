@@ -69,3 +69,13 @@ The tracker sends no cookies or persistent browser identifiers and honors Do Not
 ## Browser verification
 
 The server-rendered dashboard can be checked at `/login`, `/`, and `/sites/{id}`.
+
+## CI and browser smoke
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: `./mvnw -B verify`, then `browser-smoke/smoke.mjs`. The smoke starts the built `backend/target/backend-0.1.0-SNAPSHOT.jar` on local ports with throwaway credentials and data directory, serves a local test site, and drives headless Chromium (Playwright). It verifies that an approved origin (`localhost`) collects and the dashboard count updates, and that an unconfigured origin (`127.0.0.1`, no CORS grant, POST 403), an unknown key, an excluded path, Do Not Track and bot user agents are not counted. No production credentials or external services are used. Run locally after `./mvnw verify`:
+
+```sh
+cd browser-smoke && npm ci && npx playwright install --with-deps chromium && npm test
+```
+
+Make the `Build, test and browser smoke` check required in branch protection to block merging.

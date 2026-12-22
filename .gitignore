@@ -1,3 +1,4 @@
 **/target/
 /data/
 *.log
+/browser-smoke/node_modules/
