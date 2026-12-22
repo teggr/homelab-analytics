@@ -7,7 +7,7 @@
 | Persistent H2 site/pageview model | built / verified | File-backed H2 and single-instance persistence | Application smoke test |
 | Private login, logout and CSRF | built / verified | Environment credentials, form login, mutation CSRF | Browser login/site creation |
 | Public collection endpoint | built / verified | Site/origin/DNT/bot validation | Live 204 test collection |
-| Arrival visitor estimate | built | External referrer is an arrival; internal referral is not | `AnalyticsService` |
+| Pageview metric | built / verified | Every page load counts as a pageview (direct, referred, internal, reload); no visitor/session claim; no historical import | `AnalyticsServiceTest`, `PageviewMetricTest` |
 | 30-day overview and domain detail | built / verified | Real aggregates and SVG chart UI | Browser smoke test |
 | Referral, page, device, browser, country lists | built / verified | Database aggregates and percentage breakdown | Browser detail smoke test |
 | Retention | built / verified | 366-day cutoff | `RetentionServiceTest` |

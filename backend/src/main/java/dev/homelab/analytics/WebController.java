@@ -34,9 +34,8 @@ public class WebController {
     Instant from = now.minus(Duration.ofDays(30));
     List<Map<String, Object>> cards = new ArrayList<>();
     for (Site site : siteList) {
-      long visitors = pageviews.countVisitors(site.getId(), from, now);
       long views = pageviews.countPageviews(site.getId(), from, now);
-      cards.add(Map.of("site", site, "visitors", visitors, "pageviews", views,
+      cards.add(Map.of("site", site, "pageviews", views,
         "series", dailySeries(site, from, now)));
     }
     model.addAttribute("cards", cards);
@@ -52,11 +51,9 @@ public class WebController {
     if (days > 366) days = 366;
     Instant now = Instant.now();
     Instant from = now.minus(Duration.ofDays(days));
-    long visitors = pageviews.countVisitors(site.getId(), from, now);
     long views = pageviews.countPageviews(site.getId(), from, now);
     model.addAttribute("site", site);
     model.addAttribute("days", days);
-    model.addAttribute("visitors", visitors);
     model.addAttribute("pageviews", views);
     model.addAttribute("series", dailySeries(site, from, now));
     model.addAttribute("referrals", boundedCounts(pageviews.referralCounts(site.getId(), from, now), 8));

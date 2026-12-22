@@ -12,12 +12,6 @@ public interface PageviewRepository extends JpaRepository<Pageview, UUID> {
   @Query(value = "select count(p) from Pageview p where p.site.id=:siteId and p.receivedAt>=:from and p.receivedAt<:to")
   long countPageviews(@Param("siteId") UUID siteId, @Param("from") Instant from, @Param("to") Instant to);
 
-  @Query(value = "select count(p) from Pageview p where p.site.id=:siteId and p.receivedAt>=:from and p.receivedAt<:to and p.arrival=true")
-  long countVisitors(@Param("siteId") UUID siteId, @Param("from") Instant from, @Param("to") Instant to);
-
-  @Query(value = "select coalesce(sum(case when p.arrival=:arrival then 1 else 0 end),0) from Pageview p where p.site.id=:siteId and p.receivedAt>=:from and p.receivedAt<:to")
-  long countMetric(@Param("siteId") UUID siteId, @Param("from") Instant from, @Param("to") Instant to, @Param("arrival") boolean arrival);
-
   @Query(value = "select p.referralHostname from Pageview p where p.site.id=:siteId and p.receivedAt>=:from and p.receivedAt<:to and p.arrival=true group by p.referralHostname order by count(p) desc")
   List<String> topReferrals(@Param("siteId") UUID siteId, @Param("from") Instant from, @Param("to") Instant to);
 

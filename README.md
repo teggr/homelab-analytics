@@ -53,7 +53,8 @@ The tracker sends no cookies or persistent browser identifiers and honors Do Not
 - Configure access logs not to record request bodies or full URLs
 - Behind TLS, set `HOMELAB_SECURE_COOKIE=true`
 - Country is approximate and derived from a browser timezone mapping
-- Visitors are estimated arrival pageviews, not exact people
+- The headline metric is pageviews: every actual page load (direct, referred, internal navigation, reload) counts once. It is not unique visitors or sessions
+- The Referrals list covers only page loads that arrive from outside the site
 
 ## Browser verification
 
