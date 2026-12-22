@@ -1,0 +1,32 @@
+# Single-instance deployment behind an existing Traefik proxy.
+# Required values come from the environment or an untracked .env file; none are committed.
+services:
+  analytics:
+    build: .
+    image: ${HOMELAB_IMAGE:-homelab-analytics:local}
+    restart: unless-stopped
+    # No container_name: two projects must be able to run side by side during an upgrade.
+    # Give the single H2 writer time to close the database cleanly.
+    stop_grace_period: 30s
+    environment:
+      HOMELAB_ADMIN_USERNAME: ${HOMELAB_ADMIN_USERNAME:?set HOMELAB_ADMIN_USERNAME}
+      HOMELAB_ADMIN_PASSWORD: ${HOMELAB_ADMIN_PASSWORD:?set HOMELAB_ADMIN_PASSWORD}
+      # Lets a second container join the open database during an upgrade overlap.
+      HOMELAB_H2_OPTIONS: AUTO_SERVER=TRUE
+      # AUTO_SERVER exposes an H2 TCP port to the shared network; the database user needs a password.
+      HOMELAB_H2_PASSWORD: ${HOMELAB_H2_PASSWORD:?set HOMELAB_H2_PASSWORD}
+    volumes:
+      - ${HOMELAB_DATA_HOST_DIR:?set HOMELAB_DATA_HOST_DIR}:/data
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:?set TRAEFIK_NETWORK}
+      traefik.http.routers.homelab-analytics.rule: Host(`analytics.rebelcraft.dev`)
+      traefik.http.routers.homelab-analytics.entrypoints: ${TRAEFIK_ENTRYPOINT:?set TRAEFIK_ENTRYPOINT}
+      traefik.http.routers.homelab-analytics.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?set TRAEFIK_CERTRESOLVER}
+      traefik.http.services.homelab-analytics.loadbalancer.server.port: "8080"
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:?set TRAEFIK_NETWORK}
+    external: true

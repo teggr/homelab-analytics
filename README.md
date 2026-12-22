@@ -26,6 +26,10 @@ No committed default credentials are used. If credentials are omitted, the appli
 
 Open `http://127.0.0.1:8080/login` locally or the HTTPS address of the deployment.
 
+## Container deployment
+
+A `Dockerfile` and `compose.yaml` (Traefik labels, persistent `/data`) are provided; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Install the tracker
 
 Set `HOMELAB_PUBLIC_URL` to the public origin of this deployment (for example `https://<public-analytics-host>`, no path). It is independent of each site's hostname and aliases. If it is missing or invalid, the site edit page shows an error instead of an install snippet.
