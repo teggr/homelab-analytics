@@ -23,7 +23,8 @@
   </form>
   <section th:if="${editing}" class="install-box">
     <h2>Installation</h2>
-    <code th:text="'&lt;script async src=&quot;https://analytics.example.com/tracker.js&quot; data-site=&quot;' + ${site.publicKey} + '&quot;&gt;&lt;/script&gt;'"></code>
+    <code th:if="${snippet != null}" th:text="${snippet}"></code>
+    <p th:if="${snippet == null}" class="error" role="alert" th:text="${snippetError}"></p>
   </section>
 </main>
 </body>

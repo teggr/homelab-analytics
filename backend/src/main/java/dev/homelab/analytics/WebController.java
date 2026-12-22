@@ -14,8 +14,11 @@ public class WebController {
   private final AnalyticsService analytics;
   private final SiteRepository sites;
   private final PageviewRepository pageviews;
+  private final TrackerSnippet trackerSnippet;
 
-  public WebController(AnalyticsService analytics, SiteRepository sites, PageviewRepository pageviews) {
+  public WebController(AnalyticsService analytics, SiteRepository sites, PageviewRepository pageviews,
+      TrackerSnippet trackerSnippet) {
+    this.trackerSnippet = trackerSnippet;
     this.analytics = analytics;
     this.sites = sites;
     this.pageviews = pageviews;
@@ -89,8 +92,11 @@ public class WebController {
 
   @GetMapping("/sites/{id}/edit")
   public String editSite(@PathVariable("id") UUID id, Model model) {
-    model.addAttribute("site", sites.findById(id).orElseThrow());
+    Site site = sites.findById(id).orElseThrow();
+    model.addAttribute("site", site);
     model.addAttribute("editing", true);
+    model.addAttribute("snippet", trackerSnippet.snippet(site).orElse(null));
+    model.addAttribute("snippetError", trackerSnippet.getError());
     return "site-form";
   }
 
@@ -116,26 +122,13 @@ public class WebController {
       @RequestHeader(value = "User-Agent", required = false) String userAgent,
       @RequestHeader(value = "DNT", required = false) String dnt,
       HttpServletRequest httpRequest) {
+    if (!analytics.originAllowed(request.site(), origin)) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).header("Vary", "Origin").build();
+    }
     boolean accepted = analytics.collect(request, origin, userAgent, dnt);
-    if (!accepted) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-    Optional<Site> site = sites.findByPublicKey(request.site());
-    String allowedOrigin = site.map(s -> origin).orElse(null);
+    if (!accepted) return ResponseEntity.status(HttpStatus.BAD_REQUEST).header("Vary", "Origin").build();
     return ResponseEntity.noContent()
-      .header("Access-Control-Allow-Origin", allowedOrigin)
-      .header("Vary", "Origin")
       .header("Cache-Control", "no-store")
-      .build();
-  }
-
-  @RequestMapping(value = "/api/collect", method = RequestMethod.OPTIONS)
-  public ResponseEntity<Void> collectOptions(
-      @RequestHeader(value = "Origin", required = false) String origin,
-      @RequestHeader(value = "Access-Control-Request-Headers", required = false) String headers) {
-    return ResponseEntity.noContent()
-      .header("Access-Control-Allow-Origin", origin)
-      .header("Access-Control-Allow-Methods", "POST, OPTIONS")
-      .header("Access-Control-Allow-Headers", "Content-Type")
-      .header("Access-Control-Max-Age", "300")
       .build();
   }
 
