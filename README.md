@@ -4,7 +4,7 @@ A lightweight, self-hosted analytics application with a plain-JavaScript tracker
 
 ## Build
 
-Requires Java 21+.
+Requires Java 25+.
 
 ```sh
 ./mvnw verify
