@@ -6,7 +6,7 @@
   <parent>
     <groupId>dev.homelab</groupId>
     <artifactId>homelab-analytics</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
   </parent>
   <artifactId>backend</artifactId>
 
@@ -91,6 +91,29 @@
         <executions>
           <execution>
             <goals><goal>repackage</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>io.fabric8</groupId>
+        <artifactId>docker-maven-plugin</artifactId>
+        <version>0.46.0</version>
+        <configuration>
+          <images>
+            <image>
+              <name>teggr/homelab-analytics:${project.version}</name>
+              <build>
+                <dockerFile>${project.basedir}/../Dockerfile</dockerFile>
+                <contextDir>${project.basedir}/..</contextDir>
+              </build>
+            </image>
+          </images>
+        </configuration>
+        <executions>
+          <execution>
+            <id>build-docker</id>
+            <phase>package</phase>
+            <goals><goal>build</goal></goals>
           </execution>
         </executions>
       </plugin>

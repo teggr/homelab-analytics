@@ -4,12 +4,16 @@ A lightweight, self-hosted analytics application with a plain-JavaScript tracker
 
 ## Build
 
-Requires Java 25+.
+Requires Java 25+. Docker is required to build the image. Maven tags it
+`teggr/homelab-analytics:<project.version>` during the package phase.
 
 ```sh
 ./mvnw verify
-java -jar backend/target/backend-0.1.0-SNAPSHOT.jar
+VERSION=$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)
+java -jar "backend/target/backend-${VERSION}.jar"
 ```
+
+For tests without Docker, use `./mvnw -Ddocker.skip=true verify`.
 
 Set environment credentials before starting:
 
@@ -20,8 +24,39 @@ export HOMELAB_DATA_DIR=/var/lib/homelab-analytics
 export HOMELAB_SECURE_COOKIE=true
 export HOMELAB_TRUSTED_PROXIES='<reverse proxy address regex>'
 export HOMELAB_PUBLIC_URL=https://<public-analytics-host>
-java -jar backend/target/backend-0.1.0-SNAPSHOT.jar
+java -jar "backend/target/backend-${VERSION}.jar"
 ```
+
+## Release and deploy
+
+The manually triggered **Release and deploy** GitHub Actions workflow follows
+Yorkshire Golf's versioning pattern: remove `-SNAPSHOT` from all Maven modules,
+build and test the versioned Docker image, push it to Docker Hub, deploy that
+version with deploy4j, tag the release, then commit and push the next snapshot
+version. Run it on `main` after CI passes. It needs permission to push commits
+and tags to `main`.
+
+Configure GitHub Actions secrets `DOCKER_USERNAME`, `DOCKER_PASSWORD`,
+`PRIVATE_KEY` (the SSH private key), `HOMELAB_ADMIN_USERNAME`,
+`HOMELAB_ADMIN_PASSWORD`, and `HOMELAB_H2_PASSWORD`; set
+`PRIVATE_KEY_PASSPHRASE` if needed. The deployment config must be tracked and
+configured before running the workflow. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+for host prerequisites, database compatibility, and rollback limitations.
+
+The equivalent manual release commands, from the repository root, are:
+
+```sh
+./mvnw versions:set -DremoveSnapshot=true -DprocessAllModules=true -DgenerateBackupPoms=false
+./mvnw clean verify
+./mvnw -pl backend docker:push
+deploy4j deploy --version=<release-version>
+./mvnw versions:set -DnextSnapshot=true -DprocessAllModules=true -DgenerateBackupPoms=false
+```
+
+Log in to Docker Hub before pushing. For manual releases, commit and tag the
+release version, then commit the next snapshot version. If deployment or the
+final push fails, inspect the published image, deployed version and remote
+branch/tag state before retrying.
 
 ## Access control and limits
 
@@ -72,10 +107,12 @@ The server-rendered dashboard can be checked at `/login`, `/`, and `/sites/{id}`
 
 ## CI and browser smoke
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: `./mvnw -B verify`, then `browser-smoke/smoke.mjs`. The smoke starts the built `backend/target/backend-0.1.0-SNAPSHOT.jar` on local ports with throwaway credentials and data directory, serves a local test site, and drives headless Chromium (Playwright). It verifies that an approved origin (`localhost`) collects and the dashboard count updates, and that an unconfigured origin (`127.0.0.1`, no CORS grant, POST 403), an unknown key, an excluded path, Do Not Track and bot user agents are not counted. No production credentials or external services are used. Run locally after `./mvnw verify`:
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: `./mvnw -B -Ddocker.skip=true verify`, then `browser-smoke/smoke.mjs`. The smoke starts the built versioned JAR on local ports with throwaway credentials and data directory, serves a local test site, and drives headless Chromium (Playwright). It verifies that an approved origin (`localhost`) collects and the dashboard count updates, and that an unconfigured origin (`127.0.0.1`, no CORS grant, POST 403), an unknown key, an excluded path, Do Not Track and bot user agents are not counted. No production credentials or external services are used. Run locally after Maven verification:
 
 ```sh
-cd browser-smoke && npm ci && npx playwright install --with-deps chromium && npm test
+VERSION=$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)
+cd browser-smoke && npm ci && npx playwright install --with-deps chromium
+SMOKE_JAR="../backend/target/backend-${VERSION}.jar" npm test
 ```
 
 Make the `Build, test and browser smoke` check required in branch protection to block merging.

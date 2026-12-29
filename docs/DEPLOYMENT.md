@@ -1,10 +1,16 @@
 # Single-instance H2 deployment
 
-Contract: one application container in steady state (two only during a brief upgrade overlap), one file-backed H2 database in a persistent host directory, public HTTPS terminated by the existing Traefik proxy. Target host name: `analytics.rebelcraft.dev` (same VPS as Yorkshire Golf). No other database is used.
+Contract: one application container in steady state (two only during a brief upgrade overlap), one file-backed H2 database in a persistent host directory, and public HTTPS terminated by Traefik. The Compose deployment uses the existing external proxy; the deploy4j configuration reuses the same host and Traefik settings as Yorkshire Golf. Target host name: `analytics.rebelcraft.dev`. No other database is used.
 
 ## Artifact
 
 `Dockerfile` is a multi-stage build (`eclipse-temurin:21-jdk` runs `./mvnw package`, `eclipse-temurin:21-jre` runs the JAR as non-root uid 10001). The image holds no data or secrets; the H2 files live in `/data`.
+
+Maven's package phase builds `teggr/homelab-analytics:<project.version>`; the
+manually triggered release workflow pushes that exact tag and passes the same
+version to deploy4j. See [README.md](../README.md#release-and-deploy) for the
+release steps and required GitHub Actions secrets. Docker can also build a
+local image directly:
 
 ```sh
 docker build -t homelab-analytics:<version> .
@@ -25,6 +31,14 @@ docker build -t homelab-analytics:<version> .
 | `HOMELAB_IMAGE` | Optional image tag (default `homelab-analytics:local`) |
 
 The image sets `HOMELAB_DATA_DIR=/data` and `HOMELAB_SECURE_COOKIE=true`. `HOMELAB_H2_OPTIONS` (compose sets `AUTO_SERVER=TRUE`; the application default is `DB_CLOSE_ON_EXIT=FALSE`) is appended to the H2 JDBC URL; H2 rejects `AUTO_SERVER` together with `DB_CLOSE_ON_EXIT=FALSE`. DNS for `analytics.rebelcraft.dev` and the certificate resolver are owned outside this repository.
+
+## deploy4j scaffold
+
+`config/deploy.yml` targets the same server, root SSH account, Docker Hub registry, and deploy4j-managed Traefik/Let's Encrypt setup as `teggr/yorkshire-golf`. The analytics service has its own image, hostname, health check, and persistent data directory. DNS for `analytics.rebelcraft.dev` must point to that server, and inbound ports 80 and 443 must be available.
+
+Copy `.deploy4j/secrets.example` to `.deploy4j/secrets` and fill in the Docker Hub credentials, SSH key path/passphrase, and application credentials. `.deploy4j/secrets` is ignored by Git. Before running `deploy4j setup`, replace `HOMELAB_TRUSTED_PROXIES` with a Java regex matching the managed Traefik container's IP, and create `/homelab-analytics` on the server with write access for container uid 10001. Traefik's ACME state is persisted at `/etc/deploy4j/letsencrypt`. This scaffold does not run setup or deploy the application.
+
+The deploy4j labels override its generated `homelab-analytics-web` router and service rather than creating a second pair. This avoids an ambiguous service assignment and restricts the router to the analytics hostname. If the app cannot write its data directory, it will remain unhealthy, so Traefik will not activate the router or request its certificate.
 
 ## Proxy
 
@@ -65,4 +79,6 @@ Backup and restore are out of scope here and not implemented.
 
 ## Verified locally
 
-Image builds; container reaches `healthy`; `/actuator/env` stays protected. With `AUTO_SERVER=TRUE` on a user-defined Docker network: second container joins and is healthy while the first runs; writes via both; first container stopped, second remains healthy and writes (0 failures in 150 requests during handoff); third container joins afterwards; all rows persisted; additive schema changes tolerated by old and new; the H2 port rejects a blank password when `HOMELAB_H2_PASSWORD` is set (and accepted a blank one when it was not). Without `AUTO_SERVER`, a second container exits on the H2 lock. Not verified (needs owner/infra): Traefik routing/merging, DNS and TLS for `analytics.rebelcraft.dev`, the real VPS network, and the real data directory.
+Image builds; container reaches `healthy`; `/actuator/env` stays protected. With `AUTO_SERVER=TRUE` on a user-defined Docker network: second container joins and is healthy while the first runs; writes via both; first container stopped, second remains healthy and writes (0 failures in 150 requests during handoff); third container joins afterwards; all rows persisted; additive schema changes tolerated by old and new; the H2 port rejects a blank password when `HOMELAB_H2_PASSWORD` is set (and accepted a blank one when it was not). Without `AUTO_SERVER`, a second container exits on the H2 lock.
+
+On 2026-12-29, the deploy4j app was healthy on the VPS, HTTP redirected to HTTPS, and the login page returned 200 with a trusted Let's Encrypt certificate. Production Traefik routing during overlap and proxy trust configuration remain unverified.

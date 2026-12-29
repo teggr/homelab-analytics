@@ -25,12 +25,14 @@ jobs:
           java-version: 25
           cache: maven
       - name: Maven build and tests
-        run: ./mvnw -B verify
+        run: ./mvnw -B -Ddocker.skip=true verify
       - name: Identify tested artifact
         run: |
-          jar=backend/target/backend-0.1.0-SNAPSHOT.jar
+          version=$(./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)
+          jar="backend/target/backend-${version}.jar"
           echo "Tested artifact: $jar" | tee -a "$GITHUB_STEP_SUMMARY"
           sha256sum "$jar" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "SMOKE_JAR=../$jar" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
