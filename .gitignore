@@ -2,3 +2,7 @@
 /data/
 *.log
 /browser-smoke/node_modules/
+
+# deploy4j credentials; keep the blank template tracked.
+.deploy4j/secrets*
+!.deploy4j/secrets.example

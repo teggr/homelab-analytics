@@ -2,3 +2,6 @@
 /data/
 .git
 *.png
+.deploy4j/
+.env
+.env.*
