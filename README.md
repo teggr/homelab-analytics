@@ -4,7 +4,7 @@ A lightweight, self-hosted analytics application with a plain-JavaScript tracker
 
 ## Build
 
-Requires Java 21+ and Docker to build the image. Maven tags the image
+Requires Java 25+. Docker is required to build the image. Maven tags it
 `teggr/homelab-analytics:<project.version>` during the package phase.
 
 ```sh

@@ -13,9 +13,11 @@ public class CollectionCors {
   CorsConfigurationSource corsConfigurationSource(AnalyticsService analytics) {
     return (HttpServletRequest request) -> {
       String origin = request.getHeader("Origin");
-      if (!"/api/collect".equals(request.getRequestURI()) || !analytics.originConfigured(origin)) return null;
+      if (!"/api/collect".equals(request.getRequestURI())) return null;
       CorsConfiguration config = new CorsConfiguration();
-      config.setAllowedOrigins(List.of(origin));
+      if (analytics.originConfigured(origin)) {
+        config.setAllowedOrigins(List.of(origin));
+      }
       config.setAllowedMethods(List.of("POST", "OPTIONS"));
       config.setAllowedHeaders(List.of("Content-Type"));
       config.setMaxAge(300L);
