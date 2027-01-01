@@ -16,6 +16,7 @@
 | No-cookie privacy behavior | built | No cookies, storage or raw identifiers in tracker | Tracker source |
 | Documentation and operation notes | built | Build, install, privacy and backup limitations | README |
 | Blocking CI and real-browser collection smoke | built / verified | PR CI runs Maven verify and a Chromium smoke against the built jar: allowed-origin collection and dashboard update, rejected origin, DNT, bot and excluded-path controls | `.github/workflows/ci.yml`, `browser-smoke/smoke.mjs` |
+| Dependency review on pull requests | built / verified | PRs that add or update dependencies with known vulnerabilities fail the dependency review check (public repo, dependency graph enabled) | `.github/workflows/dependency-review.yml` |
 | Versioned release and deployment | built / not yet verified in production | Maven builds a version-tagged Docker image; manual workflow pushes, deploys, tags and advances the snapshot version | `.github/workflows/release-and-deploy.yml` |
 | Noscript tracking | deferred | Later Milestone 2 | Not implemented |
 | Email reports | deferred | Later Milestone 3; recipient policy required | Not implemented |

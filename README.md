@@ -116,3 +116,5 @@ SMOKE_JAR="../backend/target/backend-${VERSION}.jar" npm test
 ```
 
 Make the `Build, test and browser smoke` check required in branch protection to block merging.
+
+`.github/workflows/dependency-review.yml` also runs on every pull request and uses GitHub's dependency review action to fail PRs that introduce dependencies with known vulnerabilities (it compares the PR's manifests against the base branch using the repository dependency graph).
