@@ -8,7 +8,7 @@ Homelab Analytics is a lightweight, self-hosted, privacy-friendly web analytics 
 
 ## Stack and layout
 
-- Java 21, Maven multi-module reactor (`tracker`, `backend`), Maven wrapper `./mvnw`.
+- Java 25, Maven multi-module reactor (`tracker`, `backend`), Maven wrapper `./mvnw`.
 - `backend/`: Spring Boot 3.5.x (web, Thymeleaf, Security, Data JPA, validation), file-backed H2. Code in `backend/src/main/java/dev/homelab/analytics`, templates and static assets in `backend/src/main/resources`.
 - `tracker/`: `src/main/resources/tracker.js`, plain JS with no dependencies. The backend build copies it into its static resources.
 
